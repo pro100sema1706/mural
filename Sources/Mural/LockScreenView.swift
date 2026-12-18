@@ -4,8 +4,8 @@ import WallpaperKit
 
 struct LockScreenView: View {
     @Environment(AppModel.self) private var model
-    @State private var showImage = false
-    @State private var showVideo = false
+    @State private var showImporter = false
+    @State private var importingVideo = false
 
     var body: some View {
         ScrollView {
@@ -21,12 +21,18 @@ struct LockScreenView: View {
 
                 GlassEffectContainer(spacing: 12) {
                     HStack(spacing: 12) {
-                        Button { showImage = true } label: {
+                        Button {
+                            importingVideo = false
+                            showImporter = true
+                        } label: {
                             Label("Choose image…", systemImage: "photo")
                         }
                         .buttonStyle(.glass)
 
-                        Button { showVideo = true } label: {
+                        Button {
+                            importingVideo = true
+                            showImporter = true
+                        } label: {
                             Label("Choose video…", systemImage: "video")
                         }
                         .buttonStyle(.glass)
@@ -62,16 +68,17 @@ struct LockScreenView: View {
                     .glassEffect(.regular, in: .rect(cornerRadius: 16))
             }
         }
-        .fileImporter(isPresented: $showImage, allowedContentTypes: [.image]) { result in
-            if case .success(let url) = result {
+        .fileImporter(isPresented: $showImporter, allowedContentTypes: importingVideo ? [.movie] : [.image]) { result in
+            switch result {
+            case .success(let url):
                 _ = url.startAccessingSecurityScopedResource()
-                model.setLockImage(url)
-            }
-        }
-        .fileImporter(isPresented: $showVideo, allowedContentTypes: [.movie]) { result in
-            if case .success(let url) = result {
-                _ = url.startAccessingSecurityScopedResource()
-                model.setLockVideo(url)
+                if importingVideo {
+                    model.setLockVideo(url)
+                } else {
+                    model.setLockImage(url)
+                }
+            case .failure(let error):
+                model.errorMessage = error.localizedDescription
             }
         }
     }

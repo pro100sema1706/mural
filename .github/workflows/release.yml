@@ -80,8 +80,8 @@ jobs:
 
       - name: Verify Apple Silicon architecture
         run: |
-          lipo -verify_arch arm64 build/dd/Build/Products/Release/Mural.app/Contents/MacOS/Mural
-          lipo -verify_arch arm64 build/dd/Build/Products/Release/Mural.app/Contents/Frameworks/WallpaperKit.framework/WallpaperKit
+          lipo "build/dd/Build/Products/Release/Mural.app/Contents/MacOS/Mural" -verify_arch arm64
+          lipo "build/dd/Build/Products/Release/Mural.app/Contents/Frameworks/WallpaperKit.framework/WallpaperKit" -verify_arch arm64
 
       - name: Sign (Developer ID, hardened runtime)
         if: steps.signing.outputs.enabled == 'true'
